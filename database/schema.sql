@@ -1,0 +1,1 @@
+-- schema.sql : tables, triggers, procédures, vues, droits
