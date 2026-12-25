@@ -9,3 +9,10 @@
 - **Fait :** Réalisation des exercices Python (variables, saisie, conditions, listes, dictionnaires, fonctions, match/case et boucle while walrus) dans `essais/bases_python.py`.
 - **Bloqué :** Erreur de syntaxe car le corps de la fonction `choisir_alerte` était commenté, et la boucle `while` redemandait une valeur en continu.
 - **Réglé :** Décommenté le corps de la fonction (`Ctrl + :`) et utilisé le mot `stop` pour quitter la boucle proprement.
+
+
+
+## Étape 3 : module camera.py
+- Ce qui a été fait : création des fonctions `ouvrir_camera`, `lire_image` (avec effet miroir) et `fermer_camera`, affichage du texte `q : quitter` et de la taille de l'image, puis fusion sur `main` via une branche `python/camera`.
+- Problème rencontré : Git Bash ne s'ouvrait pas dans VS Code 
+- Solution : utilisation de PowerShell à la place de Git Bash, et `Ctrl + C` pour annuler la commande bloquée.
