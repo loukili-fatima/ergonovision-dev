@@ -4,3 +4,8 @@
 - Ce que j'ai fait : Création de l'arborescence complète du projet ErgonoVision (src, database, docs, essais), configuration de Git/GitHub et test de la webcam.
 - Ce qui a bloqué : Erreurs de chemin dans le terminal, fichier créé dans .venv au lieu de la racine, et conflit de pilote caméra (MSMF) sous Windows.
 - Comment je l'ai réglé : Utilisation des commandes PowerShell dans le bon dossier, création d'un seul venv propre, et ajout de cv2.CAP_DSHOW dans test_cam.py.
+
+
+- **Fait :** Réalisation des exercices Python (variables, saisie, conditions, listes, dictionnaires, fonctions, match/case et boucle while walrus) dans `essais/bases_python.py`.
+- **Bloqué :** Erreur de syntaxe car le corps de la fonction `choisir_alerte` était commenté, et la boucle `while` redemandait une valeur en continu.
+- **Réglé :** Décommenté le corps de la fonction (`Ctrl + :`) et utilisé le mot `stop` pour quitter la boucle proprement.
