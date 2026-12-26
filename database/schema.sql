@@ -191,3 +191,36 @@ FROM mesure m
 JOIN session_travail s ON s.id_session = m.id_session
 JOIN utilisateur u     ON u.id_user = s.id_user
 GROUP BY u.id_user, u.nom, DATE(m.date_mesure);
+-- Procédure transactionnelle : clôturer une session
+DELIMITER //
+CREATE PROCEDURE IF NOT EXISTS sp_cloturer_session(IN p_id_session INT)
+BEGIN
+    DECLARE v_id_user INT DEFAULT NULL;
+
+    -- en cas d'erreur : tout annuler
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+
+    START TRANSACTION;
+
+    SELECT id_user INTO v_id_user
+    FROM session_travail
+    WHERE id_session = p_id_session AND fin IS NULL;
+
+    IF v_id_user IS NULL THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Session introuvable ou deja cloturee';
+    END IF;
+
+    UPDATE session_travail
+    SET fin = NOW()
+    WHERE id_session = p_id_session;
+
+    CALL sp_rapport_hebdo(v_id_user);
+
+    COMMIT;
+END //
+DELIMITER ;

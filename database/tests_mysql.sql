@@ -42,3 +42,14 @@ SELECT * FROM rapport_hebdo ORDER BY id_rapport DESC LIMIT 1;
 
 SELECT * FROM v_historique_hebdo;
 SELECT * FROM v_score_jour;
+
+INSERT INTO session_travail (id_user) VALUES (1);
+SET @s = LAST_INSERT_ID();
+
+CALL sp_cloturer_session(@s);
+
+SELECT * FROM session_travail WHERE id_session = @s;
+SELECT * FROM rapport_hebdo ORDER BY id_rapport DESC LIMIT 1;
+
+-- doit être refusé : déjà clôturée
+CALL sp_cloturer_session(@s);
