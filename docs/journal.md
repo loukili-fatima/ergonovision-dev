@@ -16,3 +16,11 @@
 - Ce qui a été fait : création des fonctions `ouvrir_camera`, `lire_image` (avec effet miroir) et `fermer_camera`, affichage du texte `q : quitter` et de la taille de l'image, puis fusion sur `main` via une branche `python/camera`.
 - Problème rencontré : Git Bash ne s'ouvrait pas dans VS Code 
 - Solution : utilisation de PowerShell à la place de Git Bash, et `Ctrl + C` pour annuler la commande bloquée.
+
+
+
+
+## Étape 4 : module vision.py
+- Ce qui a été fait : détection des 33 points du corps avec MediaPipe, conversion en pixels, et dessin des 5 points utiles (nez, oreilles, épaules) reliés par une ligne verte entre les épaules.
+- Problème rencontré : la dernière version de MediaPipe a supprimé `mp.solutions.pose` (et la version `0.10.14` conseillée au départ n'est plus disponible).
+- Solution : installation et fixation de `mediapipe==0.10.21` dans `requirements.txt`.
