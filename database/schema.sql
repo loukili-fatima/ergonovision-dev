@@ -64,3 +64,35 @@ CREATE TABLE IF NOT EXISTS rapport_hebdo (
     date_generation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_user) REFERENCES utilisateur(id_user)
 );
+-- Trigger : journaliser les alertes critiques
+DELIMITER //
+CREATE TRIGGER IF NOT EXISTS trg_alerte_critique
+AFTER INSERT ON alerte
+FOR EACH ROW
+BEGIN
+    IF NEW.gravite = 'CRITIQUE' THEN
+        INSERT INTO journal_critique (id_alerte)
+        VALUES (NEW.id_alerte);
+    END IF;
+END //
+DELIMITER ;
+-- Trigger : bloquer après 2 h sans pause
+DELIMITER //
+CREATE TRIGGER IF NOT EXISTS trg_bloque_session
+BEFORE INSERT ON mesure
+FOR EACH ROW
+BEGIN
+    DECLARE v_reference DATETIME;
+
+    SELECT COALESCE(MAX(p.date_pause), MAX(s.debut))
+    INTO v_reference
+    FROM session_travail s
+    LEFT JOIN pause p ON p.id_session = s.id_session
+    WHERE s.id_session = NEW.id_session;
+
+    IF TIMESTAMPDIFF(MINUTE, v_reference, NEW.date_mesure) > 120 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Session bloquee : faites une pause';
+    END IF;
+END //
+DELIMITER ;
