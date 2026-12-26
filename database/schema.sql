@@ -129,3 +129,41 @@ BEGIN
     END IF;
 END //
 DELIMITER ;
+-- Procédure à curseur : rapport hebdomadaire
+DELIMITER //
+CREATE PROCEDURE IF NOT EXISTS sp_rapport_hebdo(IN p_id_user INT)
+BEGIN
+    -- 1. variables
+    DECLARE v_fini   INT DEFAULT 0;
+    DECLARE v_type   VARCHAR(30);
+    DECLARE v_nombre INT;
+    DECLARE v_total  INT DEFAULT 0;
+    DECLARE v_texte  TEXT DEFAULT 'Alertes des 7 derniers jours : ';
+
+    -- 2. curseur
+    DECLARE cur CURSOR FOR
+        SELECT a.type_alerte, COUNT(*)
+        FROM alerte a
+        JOIN session_travail s ON s.id_session = a.id_session
+        WHERE s.id_user = p_id_user
+          AND a.date_alerte >= NOW() - INTERVAL 7 DAY
+        GROUP BY a.type_alerte;
+
+    -- 3. gestionnaire de fin
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_fini = 1;
+
+    OPEN cur;
+    boucle: LOOP
+        FETCH cur INTO v_type, v_nombre;
+        IF v_fini = 1 THEN
+            LEAVE boucle;
+        END IF;
+        SET v_texte = CONCAT(v_texte, v_type, ' = ', v_nombre, ' ; ');
+        SET v_total = v_total + v_nombre;
+    END LOOP;
+    CLOSE cur;
+
+    INSERT INTO rapport_hebdo (id_user, contenu)
+    VALUES (p_id_user, CONCAT(v_texte, 'total = ', v_total));
+END //
+DELIMITER ;
