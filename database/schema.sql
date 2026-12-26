@@ -167,3 +167,27 @@ BEGIN
     VALUES (p_id_user, CONCAT(v_texte, 'total = ', v_total));
 END //
 DELIMITER ;
+
+-- Vue : alertes par utilisateur, jour et zone (7 jours)
+CREATE OR REPLACE VIEW v_historique_hebdo AS
+SELECT u.id_user,
+       u.nom,
+       DATE(a.date_alerte) AS jour,
+       a.zone,
+       COUNT(*) AS nb_alertes
+FROM alerte a
+JOIN session_travail s ON s.id_session = a.id_session
+JOIN utilisateur u     ON u.id_user = s.id_user
+WHERE a.date_alerte >= NOW() - INTERVAL 7 DAY
+GROUP BY u.id_user, u.nom, DATE(a.date_alerte), a.zone;
+
+-- Vue : score moyen par utilisateur et par jour
+CREATE OR REPLACE VIEW v_score_jour AS
+SELECT u.id_user,
+       u.nom,
+       DATE(m.date_mesure) AS jour,
+       ROUND(AVG(m.score), 1) AS score_moyen
+FROM mesure m
+JOIN session_travail s ON s.id_session = m.id_session
+JOIN utilisateur u     ON u.id_user = s.id_user
+GROUP BY u.id_user, u.nom, DATE(m.date_mesure);

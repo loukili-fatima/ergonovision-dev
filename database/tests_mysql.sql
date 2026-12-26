@@ -39,3 +39,6 @@ INSERT INTO alerte (id_session, type_alerte, zone) VALUES (@s, 'PAUSE_REQUISE', 
 SELECT type_alerte, gravite, date_alerte FROM alerte WHERE id_session = @s;
 CALL sp_rapport_hebdo(1);
 SELECT * FROM rapport_hebdo ORDER BY id_rapport DESC LIMIT 1;
+
+SELECT * FROM v_historique_hebdo;
+SELECT * FROM v_score_jour;
