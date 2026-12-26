@@ -34,3 +34,13 @@
   - Création du programme complet `src/main_console.py` avec calibration sur 30 images, affichage du score en temps réel et touches de test (`c`, `t`, `n`, `q`).
 - Problème rencontré : erreurs `ImportError: cannot import name 'ouvrir_camera'` lors des tests sur les nouvelles branches.
 - Solution : ajout et fusion définitive de `src/camera.py` dans `main` via Pull Request.
+
+
+
+
+## Étape 7 : serveur Flask
+- **Ce qui a été fait** : création du serveur Flask (`src/app.py`) avec un thread de capture en arrière-plan pour la webcam, le flux vidéo MJPEG (`/video`), les routes API (`/api/etat`, `/api/calibrer`, `/api/pause`, `/api/ajouter_minutes`) et une page de test provisoire (`src/templates/index.html`).
+- **Compris sur les threads** : le thread de capture tourne en parallèle du serveur Flask. Il lit la webcam en continu et met à jour le dictionnaire `etat` sans bloquer les requêtes du navigateur ; les routes API lisent `etat` ou écrivent dans `commandes`.
+- **Blocages corrigés** :
+  - Suppression d'une ligne parasite en fin de fichier dans `src/app.py` (ligne 147) qui provoquait une `SyntaxError`.
+  - Après modification du commit avec `git commit --amend`, envoi forcé de la branche avec `git push -u origin flask/backend --force-with-lease` pour résoudre le rejet `non-fast-forward`.
