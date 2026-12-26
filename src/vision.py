@@ -29,6 +29,12 @@ def detecter_points(detecteur, image):
     return points
 
 
+def dessiner_points(image, points):
+    for indice in (NEZ, OREILLE_G, OREILLE_D, EPAULE_G, EPAULE_D):
+        cv2.circle(image, points[indice], 6, (0, 255, 0), -1)
+    cv2.line(image, points[EPAULE_G], points[EPAULE_D], (0, 255, 0), 2)
+
+
 if __name__ == "__main__":
     cap = ouvrir_camera()
     if cap is None:
@@ -41,6 +47,8 @@ if __name__ == "__main__":
             if points is None:
                 cv2.putText(image, "Aucune personne detectee", (10, 30),
                             cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
+            else:
+                dessiner_points(image, points)
             cv2.imshow("ErgonoVision - vision", image)
             touche = cv2.waitKey(1) & 0xFF
             if touche == ord("p") and points is not None:
