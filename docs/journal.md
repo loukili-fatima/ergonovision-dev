@@ -24,3 +24,13 @@
 - Ce qui a été fait : détection des 33 points du corps avec MediaPipe, conversion en pixels, et dessin des 5 points utiles (nez, oreilles, épaules) reliés par une ligne verte entre les épaules.
 - Problème rencontré : la dernière version de MediaPipe a supprimé `mp.solutions.pose` (et la version `0.10.14` conseillée au départ n'est plus disponible).
 - Solution : installation et fixation de `mediapipe==0.10.21` dans `requirements.txt`.
+
+
+
+## Étapes 5 et 6 : mesures, alertes, score et programme console
+- Ce qui a été fait :
+  - Ajout du calcul des 4 mesures ergonomiques (`nuque`, `epaules`, `largeur`, `cou`) dans `src/vision.py` et validation avec `src/test_mesures.py`.
+  - Ajout des seuils, de la moyenne de calibration (`moyenner`), de la comparaison à la référence (`comparer`), du choix d'alerte (`choisir_alerte` avec `match`/`case`) et du calcul du score (`calculer_score`), validés avec `src/test_alertes.py`.
+  - Création du programme complet `src/main_console.py` avec calibration sur 30 images, affichage du score en temps réel et touches de test (`c`, `t`, `n`, `q`).
+- Problème rencontré : erreurs `ImportError: cannot import name 'ouvrir_camera'` lors des tests sur les nouvelles branches.
+- Solution : ajout et fusion définitive de `src/camera.py` dans `main` via Pull Request.
