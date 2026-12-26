@@ -22,3 +22,18 @@ INSERT INTO pause (id_session) VALUES (@s);
 -- 2) doit maintenant réussir
 INSERT INTO mesure (id_session, angle_nuque, incl_epaules, distance_rel, score)
 VALUES (@s, 10, 2, 1.0, 80);
+
+INSERT INTO session_travail (id_user) VALUES (1);
+SET @s = LAST_INSERT_ID();
+
+-- répétition : la 3e doit être CRITIQUE
+INSERT INTO alerte (id_session, type_alerte, zone) VALUES (@s, 'EPAULES_VOUTEES', 'epaules');
+INSERT INTO alerte (id_session, type_alerte, zone) VALUES (@s, 'EPAULES_VOUTEES', 'epaules');
+INSERT INTO alerte (id_session, type_alerte, zone) VALUES (@s, 'EPAULES_VOUTEES', 'epaules');
+
+-- pause ignorée : la 2e doit être CRITIQUE
+INSERT INTO alerte (id_session, type_alerte, zone, date_alerte)
+VALUES (@s, 'PAUSE_REQUISE', 'general', NOW() - INTERVAL 15 MINUTE);
+INSERT INTO alerte (id_session, type_alerte, zone) VALUES (@s, 'PAUSE_REQUISE', 'general');
+
+SELECT type_alerte, gravite, date_alerte FROM alerte WHERE id_session = @s;

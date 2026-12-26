@@ -96,3 +96,36 @@ BEGIN
     END IF;
 END //
 DELIMITER ;
+-- Trigger : décider si une alerte est critique
+DELIMITER //
+CREATE TRIGGER IF NOT EXISTS trg_gravite_alerte
+BEFORE INSERT ON alerte
+FOR EACH ROW
+BEGIN
+    DECLARE v_repetitions INT;
+    DECLARE v_ignorees INT;
+
+    -- même alerte dans les 10 dernières minutes
+    SELECT COUNT(*) INTO v_repetitions
+    FROM alerte
+    WHERE id_session = NEW.id_session
+      AND type_alerte = NEW.type_alerte
+      AND date_alerte BETWEEN NEW.date_alerte - INTERVAL 10 MINUTE
+                          AND NEW.date_alerte;
+
+    -- anciennes demandes de pause restées sans pause
+    SELECT COUNT(*) INTO v_ignorees
+    FROM alerte a
+    WHERE a.id_session = NEW.id_session
+      AND a.type_alerte = 'PAUSE_REQUISE'
+      AND a.date_alerte <= NEW.date_alerte - INTERVAL 10 MINUTE
+      AND NOT EXISTS (SELECT 1 FROM pause p
+                      WHERE p.id_session = a.id_session
+                        AND p.date_pause >= a.date_alerte);
+
+    IF v_repetitions >= 2
+       OR (NEW.type_alerte = 'PAUSE_REQUISE' AND v_ignorees > 0) THEN
+        SET NEW.gravite = 'CRITIQUE';
+    END IF;
+END //
+DELIMITER ;
