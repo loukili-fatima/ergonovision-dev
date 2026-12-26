@@ -1,1 +1,28 @@
-<!-- index.html : interface. Étape 8. -->
+
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>ErgonoVision - test</title>
+</head>
+<body>
+  <h1>ErgonoVision (page de test)</h1>
+  <img src="/video" width="640" alt="Retour vidÃ©o">
+  <pre id="etat">En attente...</pre>
+  <button onclick="envoyer('/api/calibrer')">Calibrer</button>
+  <button onclick="envoyer('/api/pause')">J'ai fait une pause</button>
+  <button onclick="envoyer('/api/ajouter_minutes')">+10 min (test)</button>
+  <script>
+    function envoyer(adresse) {
+      fetch(adresse, { method: "POST" });
+    }
+    async function rafraichir() {
+      const reponse = await fetch("/api/etat");
+      const donnees = await reponse.json();
+      document.getElementById("etat").textContent =
+        JSON.stringify(donnees, null, 2);
+    }
+    setInterval(rafraichir, 1000);
+  </script>
+</body>
+</html>
