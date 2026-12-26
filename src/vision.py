@@ -1,4 +1,4 @@
-
+# vision.py : points du corps, mesures, alertes (étapes 4 à 6)
 import math
 
 import cv2
@@ -67,6 +67,20 @@ def mesurer(points):
     return {"nuque": nuque, "epaules": epaules, "largeur": largeur, "cou": cou}
 
 
+def afficher_mesures(image, mesures):
+    textes = [
+        f"Nuque : {round(mesures['nuque'], 1)} deg",
+        f"Epaules : {round(mesures['epaules'], 1)} deg",
+        f"Largeur epaules : {round(mesures['largeur'])} px",
+        f"Hauteur cou : {round(mesures['cou'], 2)}",
+    ]
+    y = 60
+    for texte in textes:
+        cv2.putText(image, texte, (10, y),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+        y = y + 30
+
+
 if __name__ == "__main__":
     cap = ouvrir_camera()
     if cap is None:
@@ -81,11 +95,14 @@ if __name__ == "__main__":
                             cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
             else:
                 dessiner_points(image, points)
+                mesures = mesurer(points)
+                afficher_mesures(image, mesures)
             cv2.imshow("ErgonoVision - vision", image)
             touche = cv2.waitKey(1) & 0xFF
             if touche == ord("p") and points is not None:
-                print("nez :", points[NEZ], "| epaule G :", points[EPAULE_G],
-                      "| epaule D :", points[EPAULE_D])
+                print("points :", points[NEZ], points[EPAULE_G],
+                      points[EPAULE_D])
+                print("mesures :", mesures)
             if touche == ord("q"):
                 break
         fermer_camera(cap)
