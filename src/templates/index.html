@@ -1,28 +1,92 @@
-
 <!doctype html>
 <html lang="fr">
+
 <head>
   <meta charset="utf-8">
-  <title>ErgonoVision - test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ErgonoVision</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
 </head>
-<body>
-  <h1>ErgonoVision (page de test)</h1>
-  <img src="/video" width="640" alt="Retour vidéo">
-  <pre id="etat">En attente...</pre>
-  <button onclick="envoyer('/api/calibrer')">Calibrer</button>
-  <button onclick="envoyer('/api/pause')">J'ai fait une pause</button>
-  <button onclick="envoyer('/api/ajouter_minutes')">+10 min (test)</button>
-  <script>
-    function envoyer(adresse) {
-      fetch(adresse, { method: "POST" });
-    }
-    async function rafraichir() {
-      const reponse = await fetch("/api/etat");
-      const donnees = await reponse.json();
-      document.getElementById("etat").textContent =
-        JSON.stringify(donnees, null, 2);
-    }
-    setInterval(rafraichir, 1000);
-  </script>
+
+<body data-vue="employe">
+
+  <header>
+    <div class="logo"><i></i>ErgonoVision</div>
+    <div class="bascule" role="group" aria-label="Choisir la vue">
+      <button id="bt-employe" aria-pressed="true">Employé</button>
+      <button id="bt-medecin" aria-pressed="false">Médecin du travail</button>
+    </div>
+    <div class="live"><b></b><span id="statut">Connexion...</span></div>
+  </header>
+  <main>
+    <!-- Vue employé, colonne de gauche : le miroir -->
+    <section class="vue-employe">
+      <div class="miroir">
+        <div class="cadre">
+          <img id="video" src="/video" alt="Retour vidéo avec squelette">
+        </div>
+        <svg viewBox="0 0 100 125" aria-hidden="true">
+          <path class="piste" pathLength="100"
+            d="M50,119 L13,119 Q6,119 6,112 L6,50 A44,44 0 0 1 94,50 L94,112 Q94,119 87,119 Z" />
+          <path id="jauge" class="jauge" pathLength="100"
+            d="M50,119 L13,119 Q6,119 6,112 L6,50 A44,44 0 0 1 94,50 L94,112 Q94,119 87,119 Z" />
+        </svg>
+        <div class="valeur"><span id="score">--</span><small>/100 posture</small></div>
+      </div>
+    </section>
+    <!-- Vue employé, colonne de droite -->
+    <section class="colonne vue-employe">
+      <div class="rang">
+        <div class="bulle b1">
+          <h2>Zones du corps</h2>
+          <svg class="corps" viewBox="0 0 100 125" role="img" aria-label="Silhouette : nuque et épaules">
+            <circle class="silh" cx="50" cy="26" r="15" />
+            <path class="silh" d="M16,74 Q50,50 84,74 L84,124 L16,124 Z" />
+            <rect id="z-nuque" class="zone" x="43" y="39" width="14" height="16" rx="6" />
+            <circle id="z-epaules-g" class="zone" cx="24" cy="70" r="9" />
+            <circle id="z-epaules-d" class="zone" cx="76" cy="70" r="9" />
+          </svg>
+        </div>
+        <div class="bulle b2 temps">
+          <h2>Temps assis</h2>
+          <div class="gros"><span id="minutes">0</span> min</div>
+          <p>Pause conseillée après 50 min</p>
+          <div class="barre"><i id="barre"></i></div>
+        </div>
+      </div>
+      <div class="alerte" id="alerte" role="status" aria-live="polite">
+        <div class="pt" id="pt">1</div>
+        <div>
+          <strong id="a-titre">Calibrez votre bonne posture</strong>
+          <p id="a-texte">Asseyez-vous bien droit puis cliquez sur Calibrer.</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="bt-calibrer" class="principal">Calibrer</button>
+        <button id="bt-pause">J'ai fait ma pause</button>
+        <button id="bt-minutes">+10 min (test)</button>
+      </div>
+    </section>
+
+    <!-- Vue médecin du travail -->
+    <section class="bulle vue-medecin">
+      <h2>Zones de tension sur 7 jours</h2>
+      <p class="demo" id="demo"></p>
+      <div class="carte" id="carte"></div>
+    </section>
+    <section class="bulle vue-medecin">
+      <h2>Dernier rapport hebdomadaire</h2>
+      <p class="rapport" id="rapport">Aucun rapport</p>
+    </section>
+  </main>
+
+  <script src="/static/app.js" defer></script>
 </body>
+
 </html>
