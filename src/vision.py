@@ -24,9 +24,10 @@ ZONES = {
 
 CONSEILS = {
     "TETE_TROP_PROCHE": "Reculez de 20 cm et rentrez le menton 10 fois.",
-    "EPAULES_VOUTEES": "Roulez les epaules en arriere 10 fois.",
-    "PAUSE_REQUISE": "Levez-vous 3 minutes : marchez et etirez la nuque.",
+    "EPAULES_VOUTEES": "Roulez les épaules en arrière 10 fois.",
+    "PAUSE_REQUISE": "Levez-vous 3 minutes : marchez et étirez la nuque.",
 }
+
 
 
 def creer_detecteur():
