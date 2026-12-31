@@ -1,4 +1,4 @@
-# app.py : serveur Flask (étapes 7 et 9)
+
 import threading
 import time
 
