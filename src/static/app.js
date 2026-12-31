@@ -1,5 +1,3 @@
-
-
 // ===== 1. Réglages et textes =====
 const MINUTES_PAUSE = 50; // doit rester égal à SEUIL_PAUSE de vision.py
 const TITRES = {
@@ -74,27 +72,61 @@ function afficher(etat) {
   const part = Math.min(100, (etat.minutes / MINUTES_PAUSE) * 100);
   el("barre").style.width = part + "%";
 
-  el("z-nuque").classList.toggle("mal", !etat.zones.nuque);
-  el("z-epaules-g").classList.toggle("mal", !etat.zones.epaules);
-  el("z-epaules-d").classList.toggle("mal", !etat.zones.epaules);
+  const zones = etat.zones || { nuque: true, epaules: true };
+  el("z-nuque").classList.toggle("mal", !zones.nuque);
+  el("z-epaules-g").classList.toggle("mal", !zones.epaules);
+  el("z-epaules-d").classList.toggle("mal", !zones.epaules);
 
   if (etat.erreur) {
     ecrireBandeau("!", "Problème de webcam", etat.erreur, true);
+  } else if (etat.blocage) {
+    ecrireBandeau(
+      "!",
+      "Session bloquée",
+      etat.blocage + ". Cliquez sur « J'ai fait ma pause ».",
+      true
+    );
+  } else if (etat.info) {
+    ecrireBandeau("i", "Information", etat.info, false);
   } else if (etat.en_calibration) {
-    ecrireBandeau("...", "Calibration en cours", "Restez droite et immobile une seconde.", false);
-  } else if (!etat.personne) {
-    ecrireBandeau("?", "Aucune personne détectée", "Placez votre tête et vos épaules devant la caméra.", false);
-  } else if (etat.alerte) {
-    ecrireBandeau("!", TITRES[etat.alerte], etat.conseil, true);
+    ecrireBandeau(
+      "…",
+      "Calibration en cours",
+      "Gardez le dos droit et regardez l'écran.",
+      false
+    );
   } else if (!etat.calibre) {
-    ecrireBandeau("1", "Calibrez votre bonne posture", "Asseyez-vous droite, puis cliquez sur Calibrer ma posture.", false);
+    ecrireBandeau(
+      "1",
+      "Calibrez votre bonne posture",
+      "Asseyez-vous bien droit puis cliquez sur Calibrer.",
+      false
+    );
+  } else if (!etat.personne) {
+    ecrireBandeau(
+      "?",
+      "Aucune personne détectée",
+      "Placez-vous face à la caméra.",
+      false
+    );
+  } else if (etat.alerte) {
+    ecrireBandeau(
+      "!",
+      TITRES[etat.alerte] || "Alerte posture",
+      etat.conseil || "Corrigez votre posture.",
+      true
+    );
   } else {
     ecrireBandeau("✓", "Bonne posture", "Continuez ainsi.", false);
   }
 
-  el("statut").textContent = modeDemo
-    ? "Mode démonstration (serveur non joignable)"
-    : "Webcam active, aucune image enregistrée";
+  if (modeDemo) {
+    el("statut").textContent = "Mode démonstration (serveur non joignable)";
+  } else if (etat.base_ok === false) {
+    el("statut").textContent = "Webcam active, base de données indisponible";
+  } else {
+    el("statut").textContent = etat.statut || "Connecté";
+  }
 }
 
 async function boucle() {
@@ -104,7 +136,10 @@ async function boucle() {
 
 async function envoyer(adresse) {
   try {
-    await fetch(adresse, { method: "POST" });
+    const reponse = await fetch(adresse, { method: "POST" });
+    if (reponse.ok) {
+      afficher(await lireEtat());
+    }
   } catch (erreur) {
     // serveur non joignable : on ne fait rien
   }
@@ -116,7 +151,6 @@ el("bt-minutes").addEventListener("click", () => envoyer("/api/ajouter_minutes")
 el("video").addEventListener("error", () => {
   el("video").style.display = "none";
 });
-
 
 // ===== 3. Vue médecin =====
 const ZONES_CARTE = [
@@ -231,6 +265,7 @@ function choisirVue(nom) {
 
 el("bt-employe").addEventListener("click", () => choisirVue("employe"));
 el("bt-medecin").addEventListener("click", () => choisirVue("medecin"));
+el("b-cloturer").addEventListener("click", () => envoyer("/api/cloturer"));
 
 // ===== 4. Démarrage =====
 boucle();

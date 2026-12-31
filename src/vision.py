@@ -22,6 +22,13 @@ ZONES = {
     "PAUSE_REQUISE": "general",
 }
 
+
+GRAVITES = {
+    "TETE_TROP_PROCHE": "LEGERE",
+    "EPAULES_VOUTEES": "LEGERE",
+    "PAUSE_REQUISE": "CRITIQUE",
+}
+
 CONSEILS = {
     "TETE_TROP_PROCHE": "Reculez de 20 cm et rentrez le menton 10 fois.",
     "EPAULES_VOUTEES": "Roulez les épaules en arrière 10 fois.",
