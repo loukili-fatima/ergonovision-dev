@@ -44,3 +44,10 @@
 - **Blocages corrigés** :
   - Suppression d'une ligne parasite en fin de fichier dans `src/app.py` (ligne 147) qui provoquait une `SyntaxError`.
   - Après modification du commit avec `git commit --amend`, envoi forcé de la branche avec `git push -u origin flask/backend --force-with-lease` pour résoudre le rejet `non-fast-forward`.
+
+
+
+  ##  — Liaison UI / Flask / MySQL & préparation étape 10
+- **Code** : finalisation de la liaison entre l'interface (`src/static/app.js`), Flask (`src/app.py`) et la couche base (`src/db.py`), avec `.env` exclu via `.gitignore`.
+- **État MySQL** : blocage persistant `1045 (28000): Access denied` sur `employe@localhost` et `medecin@localhost` (`503` sur `/api/historique` et échec d'ouverture de session) ; vérification/alignement des comptes à faire côté binôme.
+- **Suite (étape 10)** : assemblage et tests finaux (parcours employé, parcours médecin, contrôle des droits/triggers, nettoyage des données de test) dès confirmation des accès MySQL.
