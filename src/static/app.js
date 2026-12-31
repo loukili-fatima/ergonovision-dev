@@ -78,24 +78,24 @@ function afficher(etat) {
   el("z-epaules-g").classList.toggle("mal", !etat.zones.epaules);
   el("z-epaules-d").classList.toggle("mal", !etat.zones.epaules);
 
-  if (etat.erreur) {
+ if (etat.erreur) {
     ecrireBandeau("!", "Problème de webcam", etat.erreur, true);
-  } else if (etat.en_calibration) {
-    ecrireBandeau("...", "Calibration en cours", "Restez droite et immobile une seconde.", false);
-  } else if (!etat.personne) {
-    ecrireBandeau("?", "Aucune personne détectée", "Placez votre tête et vos épaules devant la caméra.", false);
-  } else if (etat.alerte) {
-    ecrireBandeau("!", TITRES[etat.alerte], etat.conseil, true);
-  } else if (!etat.calibre) {
-    ecrireBandeau("1", "Calibrez votre bonne posture", "Asseyez-vous droite, puis cliquez sur Calibrer ma posture.", false);
-  } else {
-    ecrireBandeau("✓", "Bonne posture", "Continuez ainsi.", false);
-  }
+} else if (etat.blocage) {
+    ecrireBandeau("!", "Session bloquée",
+        etat.blocage + ". Cliquez sur « J'ai fait ma pause ».", true);
+} else if (etat.info) {
+    ecrireBandeau("i", "Information", etat.info, false);
+} else if (etat.en_calibration) {
 
-  el("statut").textContent = modeDemo
-    ? "Mode démonstration (serveur non joignable)"
-    : "Webcam active, aucune image enregistrée";
+if (modeDemo) {
+    el("statut").textContent = "Mode démonstration (serveur non joignable)";
+} else if (etat.base_ok === false) {
+    el("statut").textContent = "Webcam active, base de données indisponible";
+} else {
+    el("statut").textContent = "Webcam active, aucune image enregistrée";
 }
+}
+
 
 async function boucle() {
   afficher(await lireEtat());
@@ -231,6 +231,7 @@ function choisirVue(nom) {
 
 el("bt-employe").addEventListener("click", () => choisirVue("employe"));
 el("bt-medecin").addEventListener("click", () => choisirVue("medecin"));
+el("b-cloturer").addEventListener("click", () => envoyer("/api/cloturer"));
 
 // ===== 4. Démarrage =====
 boucle();
