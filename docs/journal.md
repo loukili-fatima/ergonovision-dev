@@ -51,3 +51,20 @@
 - **Code** : finalisation de la liaison entre l'interface (`src/static/app.js`), Flask (`src/app.py`) et la couche base (`src/db.py`), avec `.env` exclu via `.gitignore`.
 - **État MySQL** : blocage persistant `1045 (28000): Access denied` sur `employe@localhost` et `medecin@localhost` (`503` sur `/api/historique` et échec d'ouverture de session) ; vérification/alignement des comptes à faire côté binôme.
 - **Suite (étape 10)** : assemblage et tests finaux (parcours employé, parcours médecin, contrôle des droits/triggers, nettoyage des données de test) dès confirmation des accès MySQL.
+
+
+
+##Intégration MySQL, correction `rapport_hebdo` et validation
+
+- **Environnement & accès** : service Windows `MySQL80` opérationnel avec le `venv` PowerShell sur la base `ergonovision` (`root`, `employe`, `medecin` vérifiés côté `localhost` ; mots de passe non consignés en clair).
+- **Résolution des erreurs** :
+  - `1045` / `1044` : accès et privilèges rétablis.
+  - `1146` : import de `database/schema.sql` et `database/donnees_test.sql` via `Get-Content -Raw | & mysql.exe` (la redirection `<` étant refusée par PowerShell).
+  - `1054` : alignement de la requête `lire_historique` dans `src/db.py` sur la colonne `id_rapport` de `rapport_hebdo` (`ORDER BY id_rapport DESC LIMIT 1`).
+- **Validation applicative** :
+  - `python src/test_liaison.py` : OK (session ouverte `12`, mesure/alerte/pause/clôture `('ok', None)`, historique `5` lignes, rapport hebdomadaire récupéré).
+  - `python src/test_blocage.py` : OK (`sans pause` et `après une pause` retournent `('ok', None)`).
+- **Validation SQL** :
+  - Revue de `database/tests_droits.sql` et exécution de `database/tests_mysql.sql` (déclenchement attendu de `ERROR 1644` sur session sans pause ; journalisation `journal_critique` observée).
+  - Contrôle des rôles : `medecin` lit `v_historique_hebdo` (5 lignes) ; un `1045` ponctuel à la saisie CLI a été noté comme point à re-vérifier si besoin avant archivage.
+- **Preuves & dépôt** : captures enregistrées dans `docs/tests/` (sans mot de passe en clair), vérification de l'absence de fichiers temporaires `*-init.txt`, préparation du commit/push sur `main`.

@@ -118,7 +118,7 @@ def lire_historique(id_user):
         ]
         curseur.execute(
             "SELECT contenu FROM rapport_hebdo WHERE id_user = %s"
-            " ORDER BY id DESC LIMIT 1",
+            " ORDER BY id_rapport DESC LIMIT 1",
             (id_user,),
         )
         ligne = curseur.fetchone()
